@@ -7,12 +7,12 @@
 <style>
 :root {
   --bg: #f3f6f7; --surface: #ffffff; --fg: #14282e; --muted: #5a6e74; --line: #d6e0e3;
-  --accent: #0b6e7a; --accent-soft: #dcf0f2;
+  --accent: #0b6e7a; --accent-soft: #dcf0f2; --cancel: #b3261e; --cancel-soft: #fbe4e2;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1b1f; --surface: #162429; --fg: #e4eef0; --muted: #94a9af; --line: #29393e;
-    --accent: #5cc4d0; --accent-soft: #17383d;
+    --accent: #5cc4d0; --accent-soft: #17383d; --cancel: #f2b8b5; --cancel-soft: #4a1f1c;
   }
 }
 * { box-sizing: border-box; }
@@ -27,6 +27,8 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -appl
 .btn:hover, .btn:focus-visible { background: var(--accent-soft); outline: none; }
 .card { display: block; padding: 14px 16px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); text-decoration: none; font-weight: 600; }
 .card:hover, .card:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+.card .cancelled { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--cancel-soft); color: var(--cancel); font-size: .75rem; font-weight: 700; vertical-align: middle; }
+.card.is-cancelled { opacity: .75; }
 .card small { display: block; color: var(--muted); font-weight: 400; font-size: .85rem; margin-top: 2px; }
 
 #viewer { background: var(--bg); }
@@ -44,8 +46,8 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -appl
 <div id="list">
   <nav class="menu" aria-label="Розділи"><a class="btn" href="packing.html" data-title="Збори в дорогу">Збори в дорогу</a></nav>
   <h2>Поїздки</h2>
-  <a class="card" href="trip_plan/2026.12_trip-oman.html" data-title="Оман — план поїздки">Оман<small>30.12.2026 – 08.01.2027, з Загреба</small></a>
-  <a class="card" href="trip_plan/2026.11_trip-austria-germany.html" data-title="Австрія та Німеччина">Австрія та Німеччина<small>листопад 2026</small></a>
+  <a class="card" href="trip_plan/2026.12_trip-oman.html" data-title="Оман — план поїздки">Оман<small>30.12.2026 – 08.01.2027</small></a>
+  <a class="card is-cancelled" href="trip_plan/2026.11_trip-austria-germany.html" data-title="Австрія та Німеччина">Австрія та Німеччина<span class="cancelled">Скасовано</span><small>листопад 2026</small></a>
   <h2>Перельоти</h2>
   <a class="card" href="flights/2027.01_oman_day_trip_flights.html" data-title="Одноденна поїздка з Маската: Кувейт, Бахрейн, Доха">Маскат: Кувейт, Бахрейн, Доха<small>3-7.01.2027, порівняння, всі рейси по напрямках</small></a>
   <a class="card" href="flights/2026.12_christmas_flights_open_return.html" data-title="Виліт 24-30.12.2026, повернення до 18.01.2027">Виліт 24-30.12, назад до 18.01<small>7 напрямків, 6 міст, найдешевша пара</small></a>
