@@ -25,6 +25,11 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -appl
 .menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
 .btn { display: inline-block; padding: 7px 14px; background: var(--surface); border: 1px solid var(--accent); border-radius: 99px; color: var(--accent); font-size: .9rem; font-weight: 600; text-decoration: none; }
 .btn:hover, .btn:focus-visible { background: var(--accent-soft); outline: none; }
+button.btn { font-family: inherit; line-height: inherit; cursor: pointer; }
+.btn[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+.panel { margin-top: 12px; }
+.panel[hidden] { display: none; }
+.empty { color: var(--muted); font-size: .9rem; margin: 8px 2px; }
 .card { display: block; padding: 14px 16px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); text-decoration: none; font-weight: 600; }
 .card:hover, .card:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
 .card .cancelled { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--cancel-soft); color: var(--cancel); font-size: .75rem; font-weight: 700; vertical-align: middle; }
@@ -39,19 +44,33 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -appl
 .vbar a { margin-left: auto; flex: none; color: var(--accent); font-weight: 600; font-size: .9rem; text-decoration: none; padding: 8px 10px; margin-right: -6px; border-radius: 8px; white-space: nowrap; }
 .vbar a:hover, .vbar a:focus-visible { background: var(--accent-soft); outline: none; }
 .vbar span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.inline-frame { display: block; width: 100%; height: 600px; border: 0; background: #fff; border-radius: 10px; }
 #frame { display: block; width: 100%; height: 600px; border: 0; background: #fff; }
 </style>
 </head>
 <body>
 <div id="list">
-  <nav class="menu" aria-label="Розділи"><a class="btn" href="packing.html" data-title="Збори в дорогу">Збори в дорогу</a></nav>
-  <h2>Поїздки</h2>
+  <nav class="menu" aria-label="Розділи" role="tablist">
+    <button type="button" class="btn" role="tab" id="tab-trips" aria-controls="panel-trips" aria-selected="true" data-panel="trips">Поїздки</button>
+    <button type="button" class="btn" role="tab" id="tab-planned" aria-controls="panel-planned" aria-selected="false" data-panel="planned">Заплановані</button>
+    <button type="button" class="btn" role="tab" id="tab-flights" aria-controls="panel-flights" aria-selected="false" data-panel="flights">Перельоти</button>
+    <button type="button" class="btn" role="tab" id="tab-packing" aria-controls="panel-packing" aria-selected="false" data-panel="packing" data-src="packing.html">Збори в дорогу</button>
+  </nav>
+  <section class="panel" id="panel-trips" role="tabpanel" aria-labelledby="tab-trips">
   <a class="card" href="trip_plan/2026.12_trip-oman.html" data-title="Оман — план поїздки">Оман<small>30.12.2026 – 08.01.2027</small></a>
   <a class="card is-cancelled" href="trip_plan/2026.11_trip-austria-germany.html" data-title="Австрія та Німеччина">Австрія та Німеччина<span class="cancelled">Скасовано</span><small>листопад 2026</small></a>
-  <h2>Перельоти</h2>
+  </section>
+  <section class="panel" id="panel-planned" role="tabpanel" aria-labelledby="tab-planned" hidden>
+  <p class="empty">Поки що нічого не заплановано.</p>
+  </section>
+  <section class="panel" id="panel-flights" role="tabpanel" aria-labelledby="tab-flights" hidden>
   <a class="card" href="flights/2027.01_oman_day_trip_flights.html" data-title="Одноденна поїздка з Маската: Кувейт, Бахрейн, Доха">Маскат: Кувейт, Бахрейн, Доха<small>3-7.01.2027, порівняння, всі рейси по напрямках</small></a>
   <a class="card" href="flights/2026.12_christmas_flights_open_return.html" data-title="Виліт 24-30.12.2026, повернення до 18.01.2027">Виліт 24-30.12, назад до 18.01<small>7 напрямків, 6 міст, найдешевша пара</small></a>
   <a class="card" href="flights/2026.11_flight_plans.html" data-title="Відень - Бангкок (листопад 2026)">Відень - Бангкок<small>попередній план, листопад 2026</small></a>
+  </section>
+  <section class="panel" id="panel-packing" role="tabpanel" aria-labelledby="tab-packing" hidden>
+  <iframe id="pframe" class="inline-frame" title="Збори в дорогу" scrolling="no"></iframe>
+  </section>
 </div>
 <div id="viewer" hidden>
   <div class="vbar"><button type="button" id="back" aria-label="Назад до списку планів">&larr; Плани</button><span id="vtitle"></span><a id="open" target="_blank" rel="noopener">Окремо &#8599;</a></div>
@@ -65,6 +84,20 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -appl
   var frame = document.getElementById('frame');
   var vtitle = document.getElementById('vtitle');
   var openLink = document.getElementById('open');
+
+  var pframe = document.getElementById('pframe');
+  var tabs = document.querySelectorAll('.menu button[data-panel]');
+  function selectTab(name) {
+    for (var t = 0; t < tabs.length; t++) {
+      var on = tabs[t].getAttribute('data-panel') === name;
+      tabs[t].setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById('panel-' + tabs[t].getAttribute('data-panel')).hidden = !on;
+      if (on && tabs[t].getAttribute('data-src') && pframe.getAttribute('src') !== tabs[t].getAttribute('data-src')) { pframe.setAttribute('src', tabs[t].getAttribute('data-src')); }
+    }
+  }
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].addEventListener('click', function () { selectTab(this.getAttribute('data-panel')); });
+  }
 
   function findCard(href) {
     for (var i = 0; i < cards.length; i++) {
@@ -102,18 +135,25 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -appl
     else { location.hash = ''; }
   });
 
-  function fit() {
-    if (viewer.hidden) { return; }
+  function fitFrame(f) {
     try {
-      var d = frame.contentDocument;
+      var d = f.contentDocument;
       if (!d || !d.documentElement) { return; }
       d.documentElement.style.overflow = 'hidden';
       if (d.body) { d.body.style.overflow = 'hidden'; }
       var h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
-      if (h > 0 && Math.abs(frame.offsetHeight - h) > 1) { frame.style.height = h + 'px'; }
+      if (h > 0 && Math.abs(f.offsetHeight - h) > 1) { f.style.height = h + 'px'; }
     } catch (e) {}
   }
+  function fit() {
+    if (!viewer.hidden) { fitFrame(frame); }
+    else if (!document.getElementById("panel-packing").hidden) { fitFrame(pframe); }
+  }
   frame.addEventListener('load', fit);
+  pframe.addEventListener('load', function () {
+    try { var h = pframe.contentDocument.querySelector('header'); if (h) { h.style.display = 'none'; } } catch (e) {}
+    fit();
+  });
   window.addEventListener('resize', fit);
   setInterval(fit, 400);
 
