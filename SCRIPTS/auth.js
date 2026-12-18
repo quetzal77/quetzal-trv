@@ -67,7 +67,8 @@
         var a = document.querySelector('#navLogin a');
         if (a) {
             a.textContent = admin ? '🚪' : '🔑';
-            var label = admin ? t('logout') : t('login');
+            var tr = window.t || function (k) { return k; };
+            var label = admin ? tr('logout') : tr('login');
             a.setAttribute('title', label);
             a.setAttribute('aria-label', label);
         }
@@ -91,7 +92,7 @@
             window.applyAuthUI();
             if (cb) { cb(); }
         } else {
-            err.textContent = t('loginError');
+            err.textContent = (window.t || function (k) { return k; })('loginError');
             err.style.display = 'block';
             document.getElementById('loginPass').value = '';
             document.getElementById('loginPass').focus();
