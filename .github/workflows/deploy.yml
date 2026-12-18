@@ -34,3 +34,5 @@ jobs:
             README.md
             tools/**
             DATA/old/**
+            IMG/**
+            SCRIPTS/MAPS/**
