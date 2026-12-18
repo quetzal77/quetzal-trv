@@ -22,6 +22,7 @@ jobs:
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
           server-dir: htdocs/
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
@@ -32,3 +33,4 @@ jobs:
             CLAUDE.md
             README.md
             tools/**
+            DATA/old/**
