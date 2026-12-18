@@ -34,3 +34,4 @@ jobs:
             README.md
             tools/**
             DATA/old/**
+            SCRIPTS/MAPS/ammap_3.21.14/**
